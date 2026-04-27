@@ -224,7 +224,7 @@ class FormDataParser:
 
         try:
             return parse_func(stream, mimetype, content_length, options)
-        except (ValueError, RequestEntityTooLarge):
+        except ValueError:
             if not self.silent:
                 raise
 
@@ -271,9 +271,6 @@ class FormDataParser:
             keep_blank_values=True,
             errors="werkzeug.url_quote",
         )
-
-        if self.max_form_parts is not None and len(items) > self.max_form_parts:
-            raise RequestEntityTooLarge()
 
         return stream, self.cls(items), self.cls()
 
