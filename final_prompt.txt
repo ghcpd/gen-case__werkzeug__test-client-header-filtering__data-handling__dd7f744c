@@ -1,0 +1,56 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: pallets/werkzeug
+- Local repo: /tmp/bugbash_gen-case__werkzeug__test-client-header-filtering__data-handling__dd7f744c_gpt-5.4_c63ukvjx/repo  (read & edit files here)
+- Docker container: bugbash-e2b9998e  (test here, repo mounted at /repo)
+
+## Problem Statement
+## Test client headers seem malformed after upgrading werkzeug
+
+After upgrading Werkzeug to the latest version, a bunch of our integration tests started failing. We use the Werkzeug test client pretty heavily, and something about how headers come through seems to have changed.
+
+The issue seems to be around how headers with multiple values get combined. We have a bunch of tests that inspect response and request headers, and the formatting looks different now — like some whitespace is missing or something. It's really subtle but it's causing string comparisons to fail all over the place. Our CI pipeline went from green to dozens of failures overnight.
+
+We also noticed that some of our custom headers seem to be getting silently dropped entirely during testing, which is a separate but equally annoying problem. We use some internal headers with underscores in the name (like `X_Request_Trace`) and those just... vanish now? They don't show up in the request environ at all. Not sure if that's related or a separate thing.
+
+At first I thought it might be a Python version issue — we recently moved to 3.12 — but I rolled back to 3.11 and the problem persists. I also checked if maybe our test dependencies changed (pytest, etc.) but everything else is pinned.
+
+The header formatting issue is particularly annoying because we have middleware that parses combined header values by splitting on comma-space, and now it looks like the values are being joined differently. Some of our caching and content negotiation logic depends on this, so it's breaking things downstream in ways that are hard to track down.
+
+This is blocking our release because our test suite is our main gate. Would really appreciate if someone could take a look.
+
+Environment:
+- Python 3.11 and 3.12 (tried both)
+- Ubuntu 22.04
+- pytest 8.x
+- Werkzeug latest from pip
+
+## Setup (if needed)
+```bash
+docker exec bugbash-e2b9998e bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_gen-case__werkzeug__test-client-header-filtering__data-handling__dd7f744c_gpt-5.4_c63ukvjx/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-e2b9998e bash -c "cd /repo && python3 -m pytest tests/test_formparser.py::TestFormParser::test_limiting tests/test_formparser.py::TestFormParser::test_urlencoded_no_max tests/test_http.py::TestHTTPUtility::test_authorization_basic_incorrect_padding tests/test_http.py::TestHTTPUtility::test_authorization_header tests/test_http.py::TestHTTPUtility::test_bad_authorization_header_encoding tests/test_http.py::TestHTTPUtility::test_www_authenticate_header tests/test_http.py::TestRange::test_content_range_parsing tests/test_http.py::TestRange::test_range_parsing tests/test_http.py::test_content_range_invalid_int[*/\U0001fbf1\U0001fbf2\U0001fbf3] tests/test_http.py::test_content_range_invalid_int[1-+2/3] tests/test_http.py::test_content_range_invalid_int[1_23-125/*] tests/test_http.py::test_range_invalid_int[+1-] tests/test_http.py::test_range_invalid_int[1-1_23] tests/test_http.py::test_range_invalid_int[\U0001fbf1\U0001fbf2\U0001fbf3] tests/test_test.py::test_envrion_builder_multiple_headers -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__werkzeug__test-client-header-filtering__data-handling__dd7f744c_gpt-5.4_c63ukvjx/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__werkzeug__test-client-header-filtering__data-handling__dd7f744c_gpt-5.4_c63ukvjx/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-e2b9998e bash -c "cd /repo && python3 -m pytest tests/test_formparser.py::TestFormParser::test_limiting tests/test_formparser.py::TestFormParser::test_urlencoded_no_max tests/test_http.py::TestHTTPUtility::test_authorization_basic_incorrect_padding tests/test_http.py::TestHTTPUtility::test_authorization_header tests/test_http.py::TestHTTPUtility::test_bad_authorization_header_encoding tests/test_http.py::TestHTTPUtility::test_www_authenticate_header tests/test_http.py::TestRange::test_content_range_parsing tests/test_http.py::TestRange::test_range_parsing tests/test_http.py::test_content_range_invalid_int[*/\U0001fbf1\U0001fbf2\U0001fbf3] tests/test_http.py::test_content_range_invalid_int[1-+2/3] tests/test_http.py::test_content_range_invalid_int[1_23-125/*] tests/test_http.py::test_range_invalid_int[+1-] tests/test_http.py::test_range_invalid_int[1-1_23] tests/test_http.py::test_range_invalid_int[\U0001fbf1\U0001fbf2\U0001fbf3] tests/test_test.py::test_envrion_builder_multiple_headers -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__werkzeug__test-client-header-filtering__data-handling__dd7f744c_gpt-5.4_c63ukvjx/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
