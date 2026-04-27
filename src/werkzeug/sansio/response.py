@@ -619,7 +619,7 @@ class Response:
         """
         value = WWWAuthenticate.from_header(self.headers.get("WWW-Authenticate"))
 
-        if not value.type:
+        if value is None or not value.type:
             value = WWWAuthenticate("basic")
 
         def on_update(value: WWWAuthenticate) -> None:

@@ -477,7 +477,7 @@ class Request:
         .. versionadded:: 0.7
         """
         value = Range.from_header(self.headers.get("Range"))
-        return value if value.ranges else None
+        return value if value is not None and value.ranges else None
 
     # User Agent
 

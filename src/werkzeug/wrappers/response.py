@@ -688,7 +688,7 @@ class Response(_SansIOResponse):
 
         parsed_range = Range.from_header(environ.get("HTTP_RANGE"))
 
-        if not parsed_range.ranges:
+        if not parsed_range or not parsed_range.ranges:
             raise RequestedRangeNotSatisfiable(complete_length)
 
         range_tuple = parsed_range.range_for_length(complete_length)
