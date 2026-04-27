@@ -87,21 +87,16 @@ class Authorization:
         )
 
     @classmethod
-    def from_header(cls, value: str | None) -> te.Self:
+    def from_header(cls, value: str | None) -> te.Self | None:
         """Parse an ``Authorization`` header value and create an instance of
-        this class. Returns an empty instance if the value is absent or
-        unparseable.
+        this class. Returns ``None`` if the value is absent or unparseable.
 
         :param value: The header value to parse.
-
-        .. versionchanged:: 3.2
-            Returns an empty instance instead of ``None`` for absent or
-            unparseable values, for consistency with other header data structures.
 
         .. versionadded:: 2.3
         """
         if not value:
-            return cls()
+            return None
 
         scheme, _, rest = value.partition(" ")
         scheme = scheme.lower()
@@ -111,7 +106,7 @@ class Authorization:
             try:
                 username, _, password = base64.b64decode(rest).decode().partition(":")
             except (binascii.Error, UnicodeError):
-                return cls()
+                return None
 
             return cls(scheme, {"username": username, "password": password})
 
@@ -273,21 +268,16 @@ class WWWAuthenticate:
         return self.parameters.get(key, default)
 
     @classmethod
-    def from_header(cls, value: str | None) -> te.Self:
+    def from_header(cls, value: str | None) -> te.Self | None:
         """Parse a ``WWW-Authenticate`` header value and create an instance of
-        this class. Returns an empty instance if the value is absent or
-        unparseable.
+        this class. Returns ``None`` if the value is absent or unparseable.
 
         :param value: The header value to parse.
-
-        .. versionchanged:: 3.2
-            Returns an empty instance instead of ``None`` for absent or
-            unparseable values, for consistency with other header data structures.
 
         .. versionadded:: 2.3
         """
         if not value:
-            return cls()
+            return None
 
         scheme, _, rest = value.partition(" ")
         scheme = scheme.lower()

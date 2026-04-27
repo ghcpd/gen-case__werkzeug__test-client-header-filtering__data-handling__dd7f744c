@@ -122,18 +122,14 @@ class Range:
         return None
 
     @classmethod
-    def from_header(cls, value: str | None) -> te.Self:
+    def from_header(cls, value: str | None) -> te.Self | None:
         """Parse a ``Range`` header value and create an instance of this class.
-        Returns an empty instance if the value is absent or unparseable.
-
-        .. versionchanged:: 3.2
-            Returns an empty instance instead of ``None`` for absent or
-            unparseable values, for consistency with other header data structures.
+        Returns ``None`` if the value is absent or unparseable.
 
         .. versionadded:: 3.2
         """
         if not value or "=" not in value:
-            return cls()
+            return None
 
         ranges = []
         last_end = 0
@@ -144,16 +140,16 @@ class Range:
             item = item.strip()
 
             if "-" not in item:
-                return cls()
+                return None
 
             if item.startswith("-"):
                 if last_end < 0:
-                    return cls()
+                    return None
 
                 try:
                     begin = _plain_int(item)
                 except ValueError:
-                    return cls()
+                    return None
 
                 end = None
                 last_end = -1
@@ -166,19 +162,19 @@ class Range:
                 try:
                     begin = _plain_int(begin_str)
                 except ValueError:
-                    return cls()
+                    return None
 
                 if begin < last_end or last_end < 0:
-                    return cls()
+                    return None
 
                 if end_str:
                     try:
                         end = _plain_int(end_str) + 1
                     except ValueError:
-                        return cls()
+                        return None
 
                     if begin >= end:
-                        return cls()
+                        return None
                 else:
                     end = None
 
@@ -289,24 +285,20 @@ class ContentRange:
         self.set(None, None, units=None)
 
     @classmethod
-    def from_header(cls, value: str | None) -> te.Self:
+    def from_header(cls, value: str | None) -> te.Self | None:
         """Parse a ``Content-Range`` header value and create an instance of this class.
-        Returns an empty instance if the value is absent or unparseable.
-
-        .. versionchanged:: 3.2
-            Returns an empty instance instead of ``None`` for absent or
-            unparseable values, for consistency with other header data structures.
+        Returns ``None`` if the value is absent or unparseable.
 
         .. versionadded:: 3.2
         """
         if not value:
-            return cls(None, None, None)
+            return None
 
         units, _, range_str = value.strip().partition(" ")
         rng, sep, length_str = range_str.partition("/")
 
         if not sep:
-            return cls(None, None, None)
+            return None
 
         if length_str == "*":
             length = None
@@ -314,29 +306,29 @@ class ContentRange:
             try:
                 length = _plain_int(length_str)
             except ValueError:
-                return cls(None, None, None)
+                return None
 
         if rng == "*":
             if not is_byte_range_valid(None, None, length):
-                return cls(None, None, None)
+                return None
 
             return cls(units, None, None, length)
 
         start_str, sep, stop_str = rng.partition("-")
 
         if not sep:
-            return cls(None, None, None)
+            return None
 
         try:
             start = _plain_int(start_str)
             stop = _plain_int(stop_str) + 1
         except ValueError:
-            return cls(None, None, None)
+            return None
 
         if is_byte_range_valid(start, stop, length):
             return cls(units, start, stop, length)
 
-        return cls(None, None, None)
+        return None
 
     def to_header(self) -> str:
         """Convert to a ``Content-Range`` header value."""
