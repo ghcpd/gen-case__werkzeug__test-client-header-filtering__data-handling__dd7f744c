@@ -744,15 +744,10 @@ class EnvironBuilder:
         combined_headers = defaultdict(list)
 
         for key, value in headers.to_wsgi_list():
-            # Skip headers whose original names contain underscores, matching
-            # the dev server's behavior (security measure against header
-            # smuggling).
-            if "_" in key:
-                continue
             combined_headers[f"HTTP_{key.upper().replace('-', '_')}"].append(value)
 
         for key, values in combined_headers.items():
-            result[key] = ",".join(values)
+            result[key] = ", ".join(values)
 
         if self.environ_overrides:
             result.update(self.environ_overrides)
